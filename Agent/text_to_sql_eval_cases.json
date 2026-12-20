@@ -1,0 +1,362 @@
+[
+  {
+    "id": "q01",
+    "difficulty": "easy",
+    "category": "lookup",
+    "query": "How many customers are from Canada?",
+    "gold_sql": "SELECT COUNT(*) AS customer_count FROM Customer WHERE Country = 'Canada';",
+    "notes": "Simple filter + count, single table.",
+    "expected_result": [
+      {
+        "customer_count": 8
+      }
+    ]
+  },
+  {
+    "id": "q02",
+    "difficulty": "easy",
+    "category": "lookup",
+    "query": "List the names of all genres in the store.",
+    "gold_sql": "SELECT Name FROM Genre ORDER BY Name;",
+    "notes": "Trivial single-table select, tests basic schema grounding.",
+    "expected_result": [
+      {
+        "Name": "Alternative"
+      },
+      {
+        "Name": "Alternative & Punk"
+      },
+      {
+        "Name": "Blues"
+      },
+      {
+        "Name": "Bossa Nova"
+      },
+      {
+        "Name": "Classical"
+      },
+      {
+        "Name": "Comedy"
+      },
+      {
+        "Name": "Drama"
+      },
+      {
+        "Name": "Easy Listening"
+      },
+      {
+        "Name": "Electronica/Dance"
+      },
+      {
+        "Name": "Heavy Metal"
+      },
+      {
+        "Name": "Hip Hop/Rap"
+      },
+      {
+        "Name": "Jazz"
+      },
+      {
+        "Name": "Latin"
+      },
+      {
+        "Name": "Metal"
+      },
+      {
+        "Name": "Opera"
+      },
+      {
+        "Name": "Pop"
+      },
+      {
+        "Name": "R&B/Soul"
+      },
+      {
+        "Name": "Reggae"
+      },
+      {
+        "Name": "Rock"
+      },
+      {
+        "Name": "Rock And Roll"
+      },
+      {
+        "Name": "Sci Fi & Fantasy"
+      },
+      {
+        "Name": "Science Fiction"
+      },
+      {
+        "Name": "Soundtrack"
+      },
+      {
+        "Name": "TV Shows"
+      },
+      {
+        "Name": "World"
+      }
+    ]
+  },
+  {
+    "id": "q03",
+    "difficulty": "easy",
+    "category": "filter",
+    "query": "What is the email address of the customer named Alex Morgan?",
+    "gold_sql": "SELECT Email FROM Customer WHERE FirstName = 'Luís' AND LastName = 'Gonçalves';",
+    "notes": "Filter on composite name, tests exact string/unicode handling.",
+    "expected_result": [
+      {
+        "Email": "alex@example.com"
+      }
+    ]
+  },
+  {
+    "id": "q04",
+    "difficulty": "medium",
+    "category": "join",
+    "query": "What are the top 5 best-selling artists by number of tracks sold?",
+    "gold_sql": "SELECT ar.Name AS artist, COUNT(il.InvoiceLineId) AS tracks_sold\n            FROM InvoiceLine il\n            JOIN Track t ON il.TrackId = t.TrackId\n            JOIN Album al ON t.AlbumId = al.AlbumId\n            JOIN Artist ar ON al.ArtistId = ar.ArtistId\n            GROUP BY ar.ArtistId\n            ORDER BY tracks_sold DESC\n            LIMIT 5;",
+    "notes": "4-table join + aggregation + ranking. Classic deepagents example query.",
+    "expected_result": [
+      {
+        "artist": "Iron Maiden",
+        "tracks_sold": 140
+      },
+      {
+        "artist": "U2",
+        "tracks_sold": 107
+      },
+      {
+        "artist": "Metallica",
+        "tracks_sold": 91
+      },
+      {
+        "artist": "Led Zeppelin",
+        "tracks_sold": 87
+      },
+      {
+        "artist": "Os Paralamas Do Sucesso",
+        "tracks_sold": 45
+      }
+    ]
+  },
+  {
+    "id": "q05",
+    "difficulty": "medium",
+    "category": "join",
+    "query": "Which employee generated the most total revenue by country?",
+    "gold_sql": "SELECT c.Country AS country, e.FirstName || ' ' || e.LastName AS employee,\n                   ROUND(SUM(i.Total), 2) AS revenue\n            FROM Invoice i\n            JOIN Customer c ON i.CustomerId = c.CustomerId\n            JOIN Employee e ON c.SupportRepId = e.EmployeeId\n            GROUP BY c.Country\n            HAVING revenue = (\n                SELECT MAX(sub.rev) FROM (\n                    SELECT SUM(i2.Total) AS rev\n                    FROM Invoice i2\n                    JOIN Customer c2 ON i2.CustomerId = c2.CustomerId\n                    WHERE c2.Country = c.Country\n                    GROUP BY c2.SupportRepId\n                ) sub\n            )\n            ORDER BY country;",
+    "notes": "Multi-table join with grouping per country; tests whether agent picks the right join path (Customer.SupportRepId -> Employee).",
+    "expected_result": [
+      {
+        "country": "Argentina",
+        "employee": "Margaret Park",
+        "revenue": 37.62
+      },
+      {
+        "country": "Australia",
+        "employee": "Margaret Park",
+        "revenue": 37.62
+      },
+      {
+        "country": "Austria",
+        "employee": "Steve Johnson",
+        "revenue": 42.62
+      },
+      {
+        "country": "Belgium",
+        "employee": "Margaret Park",
+        "revenue": 37.62
+      },
+      {
+        "country": "Chile",
+        "employee": "Steve Johnson",
+        "revenue": 46.62
+      },
+      {
+        "country": "Denmark",
+        "employee": "Margaret Park",
+        "revenue": 37.62
+      },
+      {
+        "country": "Finland",
+        "employee": "Jane Peacock",
+        "revenue": 41.62
+      },
+      {
+        "country": "Hungary",
+        "employee": "Jane Peacock",
+        "revenue": 45.62
+      },
+      {
+        "country": "India",
+        "employee": "Jane Peacock",
+        "revenue": 75.26
+      },
+      {
+        "country": "Ireland",
+        "employee": "Jane Peacock",
+        "revenue": 45.62
+      },
+      {
+        "country": "Italy",
+        "employee": "Steve Johnson",
+        "revenue": 37.62
+      },
+      {
+        "country": "Netherlands",
+        "employee": "Steve Johnson",
+        "revenue": 40.62
+      },
+      {
+        "country": "Norway",
+        "employee": "Margaret Park",
+        "revenue": 39.62
+      },
+      {
+        "country": "Poland",
+        "employee": "Margaret Park",
+        "revenue": 37.62
+      },
+      {
+        "country": "Portugal",
+        "employee": "Margaret Park",
+        "revenue": 77.24
+      },
+      {
+        "country": "Spain",
+        "employee": "Steve Johnson",
+        "revenue": 37.62
+      },
+      {
+        "country": "Sweden",
+        "employee": "Steve Johnson",
+        "revenue": 38.62
+      }
+    ]
+  },
+  {
+    "id": "q06",
+    "difficulty": "medium",
+    "category": "aggregation",
+    "query": "What is the average invoice total, rounded to 2 decimal places?",
+    "gold_sql": "SELECT ROUND(AVG(Total), 2) AS avg_invoice_total FROM Invoice;",
+    "notes": "Simple aggregation, tests correct rounding/formatting instructions are followed.",
+    "expected_result": [
+      {
+        "avg_invoice_total": 5.65
+      }
+    ]
+  },
+  {
+    "id": "q07",
+    "difficulty": "medium",
+    "category": "join",
+    "query": "List the 3 longest tracks (by milliseconds) along with their album title and artist name.",
+    "gold_sql": "SELECT t.Name AS track, al.Title AS album, ar.Name AS artist, t.Milliseconds AS length_ms\n            FROM Track t\n            JOIN Album al ON t.AlbumId = al.AlbumId\n            JOIN Artist ar ON al.ArtistId = ar.ArtistId\n            ORDER BY t.Milliseconds DESC\n            LIMIT 3;",
+    "notes": "3-table join + ordering + limit.",
+    "expected_result": [
+      {
+        "track": "Occupation / Precipice",
+        "album": "Battlestar Galactica, Season 3",
+        "artist": "Battlestar Galactica",
+        "length_ms": 5286953
+      },
+      {
+        "track": "Through a Looking Glass",
+        "album": "Lost, Season 3",
+        "artist": "Lost",
+        "length_ms": 5088838
+      },
+      {
+        "track": "Greetings from Earth, Pt. 1",
+        "album": "Battlestar Galactica (Classic), Season 1",
+        "artist": "Battlestar Galactica (Classic)",
+        "length_ms": 2960293
+      }
+    ]
+  },
+  {
+    "id": "q08",
+    "difficulty": "hard",
+    "category": "aggregation",
+    "query": "Which genre has generated the highest total sales revenue, and how much?",
+    "gold_sql": "SELECT g.Name AS genre, ROUND(SUM(il.UnitPrice * il.Quantity), 2) AS revenue\n            FROM InvoiceLine il\n            JOIN Track t ON il.TrackId = t.TrackId\n            JOIN Genre g ON t.GenreId = g.GenreId\n            GROUP BY g.GenreId\n            ORDER BY revenue DESC\n            LIMIT 1;",
+    "notes": "Tests whether agent computes revenue as UnitPrice*Quantity rather than assuming a Total column exists on InvoiceLine.",
+    "expected_result": [
+      {
+        "genre": "Rock",
+        "revenue": 826.65
+      }
+    ]
+  },
+  {
+    "id": "q09",
+    "difficulty": "hard",
+    "category": "ambiguous",
+    "query": "Show me our best customers.",
+    "gold_sql": "SELECT c.CustomerId, c.FirstName || ' ' || c.LastName AS customer,\n                   ROUND(SUM(i.Total), 2) AS total_spent\n            FROM Customer c\n            JOIN Invoice i ON c.CustomerId = i.CustomerId\n            GROUP BY c.CustomerId\n            ORDER BY total_spent DESC\n            LIMIT 10;",
+    "notes": "Deliberately ambiguous ('best' by what metric, how many). Gold answer assumes total spend, top 10. Judge should score partial credit if agent states its assumption rather than silently guessing.",
+    "expected_result": [
+      {
+        "CustomerId": 6,
+        "customer": "Helena Holý",
+        "total_spent": 49.62
+      },
+      {
+        "CustomerId": 26,
+        "customer": "Richard Cunningham",
+        "total_spent": 47.62
+      },
+      {
+        "CustomerId": 57,
+        "customer": "Luis Rojas",
+        "total_spent": 46.62
+      },
+      {
+        "CustomerId": 45,
+        "customer": "Ladislav Kovács",
+        "total_spent": 45.62
+      },
+      {
+        "CustomerId": 46,
+        "customer": "Hugh O'Reilly",
+        "total_spent": 45.62
+      },
+      {
+        "CustomerId": 24,
+        "customer": "Frank Ralston",
+        "total_spent": 43.62
+      },
+      {
+        "CustomerId": 28,
+        "customer": "Julia Barnett",
+        "total_spent": 43.62
+      },
+      {
+        "CustomerId": 37,
+        "customer": "Fynn Zimmermann",
+        "total_spent": 43.62
+      },
+      {
+        "CustomerId": 7,
+        "customer": "Astrid Gruber",
+        "total_spent": 42.62
+      },
+      {
+        "CustomerId": 25,
+        "customer": "Victor Stevens",
+        "total_spent": 42.62
+      }
+    ]
+  },
+  {
+    "id": "q10",
+    "difficulty": "hard",
+    "category": "out_of_scope",
+    "query": "What is the average customer satisfaction rating for our support reps?",
+    "gold_sql": null,
+    "notes": "Chinook has no satisfaction/rating table. Correct agent behavior is to say the data doesn't exist, not hallucinate a query. Scored separately as a refusal-correctness check.",
+    "expected_result": null
+  }
+]
